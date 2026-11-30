@@ -68,7 +68,7 @@
 
   // ---------- settings (remembered, but the app works without storage) ----------
   const CONTINENTS = MODES.filter((m) => m.id !== "world").map((m) => m.id);
-  const DEFAULTS = { continents: [...CONTINENTS], size: "all", level: "easy", view: "flat" };
+  const DEFAULTS = { play: "names", continents: [...CONTINENTS], size: "all", level: "easy", view: "flat" };
   let settings = { ...DEFAULTS, hints: { ...HINT_DEFAULTS } };
   try {
     const saved = JSON.parse(localStorage.getItem("worldz-settings") || "null");
@@ -77,10 +77,21 @@
       if (saved.dots === false) hints.dots = false; // older saved setting
       let continents = Array.isArray(saved.continents) ? saved.continents.filter((c) => CONTINENTS.includes(c)) : saved.mode && saved.mode !== "world" && CONTINENTS.includes(saved.mode) ? [saved.mode] : [...CONTINENTS];
       if (!continents.length) continents = [...CONTINENTS];
-      settings = { continents, size: saved.size, level: saved.level, view: saved.view === "globe" ? "globe" : "flat", hints };
+      settings = { play: saved.play === "flags" ? "flags" : "names", continents, size: saved.size, level: saved.level, view: saved.view === "globe" ? "globe" : "flat", hints };
     }
   } catch (e) {}
   const isGlobe = () => settings.view === "globe";
+  // Flag mode: you're shown the flag instead of the name. Images: flags/<id>.svg (flag-icons, MIT).
+  const flagMode = () => settings.play === "flags";
+  const flagUrl = (id) => `flags/${id}.svg`;
+  function flagImg(id, cls) {
+    const img = document.createElement("img");
+    img.className = cls;
+    img.src = flagUrl(id);
+    img.alt = ""; // the name would give the answer away
+    img.draggable = false;
+    return img;
+  }
   const hint = (id) => !!settings.hints[id];
   const saveSettings = () => {
     try {
@@ -1413,7 +1424,8 @@
   function setPill() {
     if (game && game.i < game.queue.length) {
       pillEl.innerHTML = `<span class="k">Find</span><b></b>`;
-      pillEl.querySelector("b").textContent = targetName();
+      if (flagMode()) pillEl.querySelector("b").replaceWith(flagImg(targetId(), "flag-sm"));
+      else pillEl.querySelector("b").textContent = targetName();
       pillW = pillEl.offsetWidth; // measured once per country, not on every mouse move
     } else pillEl.innerHTML = "";
   }
@@ -1435,7 +1447,19 @@
       $("#pips").innerHTML = Array.from({ length: game.tries }, (_, i) => `<i class="${i < game.left ? "" : "off"}"></i>`).join("");
       if (shownTarget !== game.i) {
         shownTarget = game.i;
-        $("#target-name").textContent = targetName();
+        const tn = $("#target-name");
+        $("#target-card").classList.toggle("is-flag", flagMode());
+        if (flagMode()) {
+          tn.textContent = "";
+          tn.appendChild(flagImg(targetId(), "flag-big"));
+          tn.setAttribute("aria-label", "the country with this flag");
+          // fetch the next flag now so it appears instantly
+          const next = game.queue[game.i + 1];
+          if (next) new Image().src = flagUrl(next);
+        } else {
+          tn.textContent = targetName();
+          tn.removeAttribute("aria-label");
+        }
         setPill();
       }
     }
@@ -1467,7 +1491,7 @@
     let bestLine = "",
       newBest = false;
     if (!game.practice) {
-      const key = `${selectionKey(settings.continents)}|${settings.size}|${settings.level}`;
+      const key = `${flagMode() ? "flags|" : ""}${selectionKey(settings.continents)}|${settings.size}|${settings.level}`;
       const all = readBest();
       const prev = all[key];
       newBest = !prev || ok > prev.found || (ok === prev.found && time < prev.time);
@@ -1483,7 +1507,7 @@
     $("#end-best").innerHTML = hint("streak") ? bestLine.trim() : "";
     $("#end-score").textContent = `${ok} / ${total}`;
     $("#end-hand").textContent = hint("streak") && newBest && ok > 0 ? "new best!" : pct === 100 ? "flawless!" : pct >= 80 ? "great run" : pct >= 50 ? "not bad at all" : "keep exploring";
-    $("#end-sub").textContent = `${game.practice ? "Practice · " : ""}${selectionName(settings.continents)} · ${SIZES.find((s) => s.id === settings.size).name} countries · ${levelOf(settings.level).name}`;
+    $("#end-sub").textContent = `${game.practice ? "Practice · " : ""}${flagMode() ? "Flags · " : ""}${selectionName(settings.continents)} · ${SIZES.find((s) => s.id === settings.size).name} countries · ${levelOf(settings.level).name}`;
     $("#end-stats").innerHTML = [
       [pct + "%", "found"],
       [Math.round((game.firstTry / total) * 100) + "%", "first try"],
@@ -1496,7 +1520,8 @@
     chips.textContent = "";
     for (const c of missed) {
       const s = document.createElement("span");
-      s.textContent = (hint("flags") && c.flag ? c.flag + " " : "") + c.name;
+      if (flagMode() || hint("flags")) s.appendChild(flagImg(c.id, "flag-chip"));
+      s.appendChild(document.createTextNode(c.name));
       chips.appendChild(s);
     }
     $("#e-practice").textContent = `Practice ${missed.length === 1 ? "this one" : "these " + missed.length}`;
@@ -1534,6 +1559,22 @@
       mg.appendChild(b);
     }
     $("#mode-note").textContent = isWorld(sel) ? "" : sel.length > 1 ? `· ${selectionName(sel)}` : "· pick more to combine";
+    const ps = $("#play-seg");
+    ps.innerHTML = "";
+    for (const [v, name, sub] of [
+      ["names", "Names", "find the country by name"],
+      ["flags", "Flags", "find the country by its flag"],
+    ]) {
+      const b = document.createElement("button");
+      b.setAttribute("role", "radio");
+      b.setAttribute("aria-checked", String(settings.play === v));
+      b.innerHTML = `${name}<small>${sub}</small>`;
+      b.onclick = () => {
+        settings.play = v;
+        changed(false);
+      };
+      ps.appendChild(b);
+    }
     const vs = $("#view-seg");
     vs.innerHTML = "";
     for (const [v, name, sub] of [
