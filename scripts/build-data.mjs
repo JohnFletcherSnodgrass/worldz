@@ -120,6 +120,14 @@ for (const c of out.countries) c.neighbors = [...(borders.get(c.id) || [])].sort
 out.countries.sort((a, b) => a.name.localeCompare(b.name));
 fs.writeFileSync("data/world-data.js", "window.WORLDZ_DATA = " + JSON.stringify(out) + ";\n");
 
+// Flag images for flag mode (flag-icons, MIT), saved as flags/<country id>.svg.
+fs.mkdirSync("flags", { recursive: true });
+const iso2 = new Map(countries.map((c) => [c.cca3, c.cca3 === "XKX" ? "xk" : String(c.cca2).toLowerCase()]));
+for (const c of out.countries) {
+  const src = require.resolve(`flag-icons/flags/4x3/${iso2.get(c.id)}.svg`);
+  fs.copyFileSync(src, `flags/${c.id}.svg`);
+}
+
 const noGeom = out.countries.filter((c) => !c.geometry).map((c) => c.name);
 // Detailed 1:10m outlines, loaded by the game in the background and drawn when zoomed in.
 // Shipped as the atlas topology itself (shared, quantised arcs keep it small); each game country

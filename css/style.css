@@ -186,6 +186,43 @@ html:-webkit-full-screen #stage {
 #pill b {
   font-weight: 700;
 }
+/* flag mode */
+.flag-sm,
+.flag-big,
+.flag-chip {
+  display: block;
+  aspect-ratio: 4 / 3;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 18%);
+  background: #fff;
+  object-fit: cover;
+}
+.flag-sm {
+  height: 18px;
+  align-self: center;
+}
+#pill:has(.flag-sm) {
+  align-items: center;
+  padding: 4px 5px 4px 9px;
+}
+.flag-big {
+  height: clamp(30px, 4.4vw, 42px);
+  border-radius: 4px;
+}
+.target-card.is-flag {
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+.target-card.is-flag .target-name {
+  overflow: visible;
+}
+.flag-chip {
+  display: inline-block;
+  height: 0.95em;
+  vertical-align: -0.12em;
+  margin-right: 6px;
+  border-radius: 2px;
+}
 
 /* ---------- HUD ---------- */
 #hud {
