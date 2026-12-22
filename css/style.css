@@ -1,9 +1,10 @@
 /*
- * worldz uses the same design tokens as Pebblez: warm paper ground, one loud coral
+ * GeoNerd (formerly placez / worldz) uses the same design tokens as Pebblez: warm paper ground, one loud coral
  * card, sun-yellow accents, navy ink, a handwritten Caveat voice. Light by default,
  * `.dark` swaps the grounds.
  */
 :root {
+  --target: #f2c230;
   --font-sans: "Helvetica Neue", Helvetica, Arial, ui-sans-serif, system-ui, sans-serif;
   --font-hand: "Caveat", "Bradley Hand", "Comic Sans MS", cursive;
   --coral: #ff5e3a;
@@ -49,16 +50,16 @@
 }
 
 .dark {
-  --background: #191817;
-  --foreground: #ede9e0;
-  --card: #242321;
-  --popover: #2a2927;
-  --muted: #343330;
-  --muted-foreground: #a8a291;
+  --background: #0f1421;
+  --foreground: #eef1f7;
+  --card: #18203a;
+  --popover: #1e2742;
+  --muted: #26304d;
+  --muted-foreground: #9aa5c0;
   --destructive: #e0674a;
   --success: #5ac28e;
-  --border: rgb(237 233 224 / 14%);
-  --input: rgb(237 233 224 / 24%);
+  --border: rgb(180 200 255 / 13%);
+  --input: rgb(180 200 255 / 24%);
   --shadow-card: 0 1px 0 rgb(0 0 0 / 30%), 0 16px 32px -20px rgb(0 0 0 / 70%);
   --shadow-hero: 0 22px 40px -22px rgb(255 94 58 / 45%);
 
@@ -79,7 +80,7 @@
   --bad: #e5534b;
   --hover-tint: rgb(255 255 255 / 16%);
   --cursor-core: #ede9e0;
-  --cursor-halo: #191817;
+  --cursor-halo: #0f1421;
   --dot: #a8a291;
 }
 
@@ -307,6 +308,7 @@ html:-webkit-full-screen #stage {
   background: var(--popover);
 }
 .chip-btn {
+  white-space: nowrap;
   height: 40px;
   padding: 0 16px;
   border-radius: 999px;
@@ -527,8 +529,9 @@ html:-webkit-full-screen #stage {
   color: #fff;
 }
 .dark .seg button[aria-checked="true"] {
-  background: var(--sun);
-  color: var(--navy);
+  background: var(--coral);
+  color: #fff;
+  box-shadow: 0 6px 16px -8px rgb(255 94 58 / 70%);
 }
 .seg button[aria-checked="true"] small {
   color: inherit;
@@ -860,4 +863,413 @@ html:-webkit-full-screen #stage {
   background: var(--coral);
   color: #fff;
   border-color: transparent;
+}
+
+/* sub-section inside a menu section (Map → Territories & dependencies) */
+.section .sub-h {
+  margin: 14px 0 8px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--muted-foreground);
+}
+.section .sub-h small {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+  margin-left: 6px;
+}
+
+
+/* ---------- GeoNerd additions ---------- */
+.seg-2 {
+  margin-top: 8px;
+}
+/* add countries: search box + chips */
+.cc-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+.cc-box {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+#cc-in,
+#type-in {
+  font: inherit;
+  color: inherit;
+  width: 100%;
+  border: 1.5px solid transparent;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#cc-in {
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--background);
+  font-size: 14px;
+}
+#cc-in:focus {
+  border-color: var(--coral);
+}
+#cc-pick {
+  box-shadow: none;
+  flex: none;
+}
+.cc-chips {
+  margin-top: 8px;
+}
+.cc-chips:empty {
+  display: none;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: color-mix(in srgb, var(--coral) 14%, var(--card));
+  border: 1px solid color-mix(in srgb, var(--coral) 35%, transparent);
+  border-radius: 999px;
+  padding: 4px 8px 4px 11px;
+  font-size: 13px;
+}
+.chip i {
+  font-style: normal;
+  font-size: 15px;
+  line-height: 1;
+  opacity: 0.6;
+}
+.chip:hover i {
+  opacity: 1;
+}
+.chip.clear {
+  background: transparent;
+  border-style: dashed;
+  padding-right: 11px;
+  color: var(--muted-foreground);
+}
+#cc-note.warn {
+  color: var(--coral);
+  font-weight: 700;
+}
+/* suggestion dropdowns */
+.sug {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--popover);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-card);
+  z-index: 20;
+  max-height: 280px;
+  overflow: auto;
+  text-align: left;
+}
+.sug li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+.sug li small {
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+.sug li[aria-selected="true"],
+.sug li:hover {
+  background: color-mix(in srgb, var(--coral) 14%, var(--card));
+}
+/* type mode: the answer box sits in the coral card */
+#type-form {
+  position: relative;
+  pointer-events: auto;
+  width: clamp(180px, 30vw, 320px);
+}
+#type-form * {
+  pointer-events: auto;
+}
+#type-in {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 95%);
+  color: var(--navy);
+  font-size: 17px;
+  font-weight: 700;
+}
+#type-in::placeholder {
+  color: rgb(26 31 43 / 45%);
+  font-weight: 500;
+}
+#type-in:focus {
+  border-color: var(--sun);
+}
+#type-form.shake {
+  animation: shake 0.45s;
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(7px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(3px); }
+}
+#btn-borders[aria-pressed="false"] {
+  background: var(--coral);
+  color: #fff;
+  border-color: transparent;
+}
+#btn-borders[aria-pressed="false"] .bd-lines {
+  opacity: 0.25;
+}
+.go:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  filter: none;
+}
+/* the menu map can be clicked around the panel; "Pick on map" hides the panel */
+#menu.overlay {
+  pointer-events: none;
+}
+#menu .panel {
+  pointer-events: auto;
+}
+#stage.picking #menu .panel {
+  display: none;
+}
+#stage.picking #menu.overlay {
+  background: transparent;
+}
+#stage.picking[data-screen="menu"] #base,
+#stage.picking[data-screen="menu"] #base-gl,
+#stage.picking[data-screen="menu"] #top {
+  opacity: 1;
+}
+#stage[data-screen="menu"] #top {
+  cursor: pointer;
+}
+#pick-bar {
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  transform: translateX(-50%);
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 6px 6px 18px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  white-space: nowrap;
+  max-width: calc(100% - 24px);
+}
+.pb-t {
+  font-weight: 700;
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pb-n {
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.go.sm {
+  width: auto;
+  margin: 0;
+  padding: 8px 18px;
+  font-size: 14px;
+}
+#loading {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 9;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  font-family: var(--font-hand);
+  font-size: 20px;
+  font-weight: 700;
+}
+@media (max-width: 640px) {
+  #type-form {
+    width: min(62vw, 260px);
+  }
+  .pb-t {
+    font-size: 12px;
+  }
+  .cc-row {
+    flex-wrap: wrap;
+  }
+  #cc-pick {
+    flex: 1;
+  }
+}
+.cc-chips .chip span {
+  background: none;
+  border: 0;
+  padding: 0;
+  border-radius: 0;
+}
+.hints-dd.hud summary {
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .hud-right {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  #hud .icon-btn {
+    width: 34px;
+    height: 34px;
+  }
+  #hud .chip-btn {
+    height: 34px;
+    padding: 0 11px;
+    font-size: 13px;
+  }
+  .target-card.typing {
+    justify-self: stretch;
+    padding: 6px 8px 6px 14px;
+    gap: 8px;
+  }
+  .target-card.typing .target-k {
+    font-size: 20px;
+  }
+  .target-card.typing #type-form {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+  }
+  .cc-box {
+    flex-basis: 100%;
+  }
+}
+
+/* ---------- menu icons ---------- */
+.mi {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mi.cont {
+  width: 40px;
+  height: 32px;
+  stroke: none;
+  fill: currentColor;
+  opacity: 0.85;
+}
+.opt.has-ic {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+.opt.has-ic .tx {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.opt .mi {
+  color: var(--muted-foreground);
+}
+.opt[aria-checked="true"] .mi {
+  color: var(--coral);
+  opacity: 1;
+}
+.seg button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+}
+.seg button .tx {
+  min-width: 0;
+}
+.seg button .mi {
+  width: 20px;
+  height: 20px;
+  opacity: 0.8;
+}
+.seg button[aria-checked="true"] .mi {
+  opacity: 1;
+}
+.switch-row > .mi {
+  color: var(--muted-foreground);
+  width: 20px;
+  height: 20px;
+}
+.switch-row[aria-checked="true"] > .mi {
+  color: var(--coral);
+}
+.switch-row > span {
+  flex: 1;
+}
+@media (max-width: 640px) {
+  .seg button {
+    flex-direction: column;
+    gap: 3px;
+  }
+  .seg button .mi {
+    width: 18px;
+    height: 18px;
+  }
+  .mi.cont {
+    width: 32px;
+    height: 26px;
+  }
+}
+/* sound button */
+.btn-sound[aria-pressed="false"] {
+  opacity: 0.7;
+}
+/* ---------- realistic map (satellite imagery) ---------- */
+#sat {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+#stage[data-screen="menu"] #sat {
+  opacity: 0.55;
+}
+#stage.picking[data-screen="menu"] #sat {
+  opacity: 1;
+}
+#stage.real {
+  background: #05070d;
+}
+#stage.real.globe #sea {
+  background: radial-gradient(circle at 36% 30%, #1a3a6e 0%, #0a1a3a 60%, #050b1c 100%);
+  box-shadow: 0 0 0 1px rgb(120 170 255 / 25%), 0 0 60px 8px rgb(80 140 255 / 28%), 0 30px 80px -30px rgb(0 0 0 / 55%);
 }
