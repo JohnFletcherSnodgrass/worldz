@@ -1,5 +1,9 @@
 # worldz
 
+> **This game is now called GeoNerd** (previously worldz, then placez). The code here is a copy of the published December 2026 version. Parts of this README describe the older version.
+>
+> **Don't run `npm run build:data` yet.** The build script predates the current map data and would overwrite `data/world-data.js` and `data/world-hi.js` with an older format. It also doesn't generate `data/states/`.
+
 A country guessing game. You're given a country, you click it on the map.
 
 Same look as [Pebblez](https://github.com/JohnFletcherSnodgrass/pebblez): coral, sun yellow, navy ink, Caveat handwriting. Night mode is the default (navy sea, warm grey land); light mode (pale sea, cream land) is one tap away. Land comes in four soft shades, picked so neighbouring countries never share one; the shades say nothing about the answer.

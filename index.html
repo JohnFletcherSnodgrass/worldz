@@ -1,12 +1,9 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>worldz</title>
-    <meta name="description" content="Click the country you're asked for. World and continent maps, small or big countries, four difficulty levels." />
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>GeoNerd</title>
+    <meta name="claude:search" content="A geography quiz game on a world map or globe. Learn the countries of the world, or the states and provinces of any countries you pick, by clicking the named place or typing the name of the outlined one. Options include continents, a realistic satellite-imagery map, a borderless plain map, sound effects, difficulty levels and hints. Similar to Seterra or Sporcle map quizzes." />
+    <meta name="description" content="Learn the world's countries and the states and provinces of any country. Click or type, with or without borders." />
     <script>
-      // Night mode is the default. Set the theme before first paint (same approach as Pebblez).
+      // Night mode is the default. Set the theme before first paint (set before first paint).
       var light = false;
       try {
         light = localStorage.getItem("worldz-theme") === "light";
@@ -17,9 +14,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="css/style.css" />
-  </head>
-  <body>
-    <main id="stage" data-screen="menu">
+<main id="stage" data-screen="menu">
       <div id="sea" aria-hidden="true"></div>
       <canvas id="base" aria-hidden="true"></canvas>
       <canvas id="top" role="img" aria-label="World map"></canvas>
@@ -36,18 +31,29 @@
           </button>
         </div>
         <div class="target-card" id="target-card" aria-live="polite">
-          <span class="target-k">Find</span>
+          <span class="target-k" id="target-k">Find</span>
           <span class="target-name" id="target-name"></span>
+          <form id="type-form" hidden autocomplete="off">
+            <input id="type-in" type="text" placeholder="Type the name…" aria-label="Type the name of the highlighted place" spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="go" />
+            <ul id="type-sug" class="sug" role="listbox" hidden></ul>
+          </form>
           <span class="pips" id="pips" aria-label="Guesses left"></span>
         </div>
         <div class="hud-right">
-          <button class="chip-btn" id="btn-skip" title="Skip this country (S)">Skip</button>
+          <button class="chip-btn" id="btn-answer" title="Switch between clicking and typing the answer">Type it</button>
+          <button class="chip-btn" id="btn-skip" title="Skip this one (S)">Skip</button>
           <details class="hints-dd hud" id="g-hints">
             <summary class="chip-btn">Hints <span class="hd-n"></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></summary>
             <div class="hints-panel"></div>
           </details>
           <button class="icon-btn" id="btn-view" aria-pressed="false" title="Switch to the globe (G)" aria-label="Flat map or globe">
             <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.3 3.8 8.5s-1.2 6.1-3.8 8.5c-2.6-2.4-3.8-5.3-3.8-8.5s1.2-6.1 3.8-8.5z" /></svg>
+          </button>
+          <button class="icon-btn" id="btn-borders" aria-pressed="true" title="Borders on / plain map (B)" aria-label="Borders on or off">
+            <svg viewBox="0 0 24 24"><path d="M4 5l6-2 4 3 6-2v15l-6 2-4-3-6 2z" /><path d="M10 3v15M14 6v15" class="bd-lines" /></svg>
+          </button>
+          <button class="icon-btn btn-sound" id="btn-sound" aria-pressed="true" aria-label="Sound effects">
+            <svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" /><path class="snd-waves" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" /><path class="snd-x" d="M16 9.5l5 5M21 9.5l-5 5" /></svg>
           </button>
           <button class="icon-btn" id="btn-theme" title="Light / dark" aria-label="Toggle light or dark theme">
             <svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z" /></svg>
@@ -78,9 +84,12 @@
       <section id="menu" class="overlay">
         <div class="panel">
           <div class="hero">
-            <h1>worldz</h1>
-            <p class="hand">find the country, click it.</p>
+            <h1>GeoNerd</h1>
+            <p class="hand">countries, states, provinces. know them all.</p>
             <div class="hero-tools">
+              <button class="icon-btn on-hero btn-sound" id="m-sound" aria-pressed="true" aria-label="Sound effects">
+                <svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" /><path class="snd-waves" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" /><path class="snd-x" d="M16 9.5l5 5M21 9.5l-5 5" /></svg>
+              </button>
               <button class="icon-btn on-hero" id="m-theme" aria-label="Toggle light or dark theme">
                 <svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z" /></svg>
               </button>
@@ -91,18 +100,45 @@
           </div>
 
           <div class="section">
-            <h2>Map <small id="mode-note"></small></h2>
-            <div class="grid modes" id="mode-grid"></div>
+            <h2>Learn</h2>
+            <div class="seg" id="subject-seg" role="radiogroup" aria-label="What to learn"></div>
           </div>
 
           <div class="section">
+            <h2><span id="map-h">Map</span> <small id="mode-note"></small></h2>
+            <div class="grid modes" id="mode-grid"></div>
+            <h3 class="sub-h"><span id="cc-h">Add countries</span> <small id="cc-note"></small></h3>
+            <div class="cc">
+              <div class="cc-row">
+                <div class="cc-box">
+                  <input id="cc-in" type="text" placeholder="Type a country…" aria-label="Add a country" spellcheck="false" autocomplete="off" />
+                  <ul id="cc-sug" class="sug" role="listbox" hidden></ul>
+                </div>
+                <button class="chip-btn" id="cc-pick" title="Click countries on the map to add or remove them">Pick on map</button>
+              </div>
+              <div class="chips cc-chips" id="cc-chips"></div>
+            </div>
+            <div id="places-wrap">
+              <h3 class="sub-h">Territories &amp; dependencies <small id="places-note"></small></h3>
+              <div class="seg" id="places-seg" role="radiogroup" aria-label="Territories and dependencies"></div>
+            </div>
+          </div>
+
+          <div class="section" id="size-wrap">
             <h2>Countries <small id="size-note"></small></h2>
             <div class="seg" id="size-seg" role="radiogroup"></div>
           </div>
 
           <div class="section">
+            <h2>Answer</h2>
+            <div class="seg" id="answer-seg" role="radiogroup" aria-label="How you answer"></div>
+          </div>
+
+          <div class="section">
             <h2>View</h2>
             <div class="seg" id="view-seg" role="radiogroup"></div>
+            <div class="seg seg-2" id="style-seg" role="radiogroup" aria-label="Map style"></div>
+            <div class="seg seg-2" id="borders-seg" role="radiogroup" aria-label="Borders"></div>
           </div>
 
           <div class="section">
@@ -145,10 +181,20 @@
       </section>
 
       <button id="btn-results" class="chip-btn floating" hidden>Back to results</button>
+
+      <!-- picking countries straight on the map -->
+      <div id="pick-bar" hidden>
+        <span class="pb-t">Click countries to add or remove them</span>
+        <span class="pb-n" id="pick-n"></span>
+        <button class="go sm" id="pick-done">Done</button>
+      </div>
+      <div id="loading" hidden><span>Loading map…</span></div>
     </main>
 
     <script src="vendor/d3.min.js"></script>
+    <script src="vendor/topojson-client.min.js"></script>
     <script src="data/world-data.js"></script>
+    <script src="data/states-index.js"></script>
     <script src="js/app.js"></script>
-  </body>
-</html>
+
+</body></html>
